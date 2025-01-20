@@ -21,7 +21,8 @@ Arquivo .txt contendo um link para o repositório.*
 ## Funcionalidades Desenvolvidas
 
 | Funcionalidade                 | Regra de Negócio                              Responsável     |                         Pontuação |   
-|------------------------------------------------|-------------------------|---------------------------|------------------|
+|------------------------------------------------|-------------------------|---------------------------|-----------------------------|
+
 | Especificar os cenários BDD das histórias de usuário usando o Cucumber | Cada cenário deve ser definido seguindo o formato "Given-When-Then" e deve ser claro e funcional. | João Victor e Erik | 5         |
 
 | Abrir uma Pull Request com as especificações dos testes de aceitação (BDD) no repositório principal | As alterações devem ser submetidas em uma branch específica e passar pela revisão antes do merge. | Luana Torres e Giulia | 3         |
