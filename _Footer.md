@@ -1,5 +1,5 @@
 # Sprint - 1
-*Escopo do projeto: Especificação dos cenários BDD das histórias de usuário usando o
+*Especificação dos cenários BDD das histórias de usuário usando o
 Cucumber.
 Pull Request com as especicações dos testes de aceitação
 (BDD) no repositório principal.
