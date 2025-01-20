@@ -21,7 +21,7 @@ Arquivo .txt contendo um link para o repositório.*
 ## Funcionalidades Desenvolvidas
 
 | Funcionalidade                 | Regra de Negócio                              Responsável     |                         Pontuação |   
-|------------------------------------------------|-------------------------|---------------------------|-----------------------------|
+|--------------------------------|---------------------------|-----------------------------------|-----------------------------------|
 
 | Especificar os cenários BDD das histórias de usuário usando o Cucumber | Cada cenário deve ser definido seguindo o formato "Given-When-Then" e deve ser claro e funcional. | João Victor e Erik | 5         |
 
