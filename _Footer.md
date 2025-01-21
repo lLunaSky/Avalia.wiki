@@ -34,7 +34,7 @@ Arquivo .txt contendo um link para o repositório.*
 ## Política de Branching: Trunk-Based Development (TBD)
 
 --- 
-**Trunk-Based Development é uma prática de controle de versão em que todos os desenvolvedores colaboram em uma única branch principal, chamada de "trunk" (geralmente a branch main ou master), e fazem commits frequentes diretamente nela ou através de Pull Requests de pequenas branches temporárias. Essa abordagem promove integração contínua, simplifica o gerenciamento de branches e reduz conflitos de merge.
+Trunk-Based Development é uma prática de controle de versão em que todos os desenvolvedores colaboram em uma única branch principal, chamada de "trunk" (geralmente a branch main ou master), e fazem commits frequentes diretamente nela ou através de Pull Requests de pequenas branches temporárias. Essa abordagem promove integração contínua, simplifica o gerenciamento de branches e reduz conflitos de merge.
 ---
 
 ## Velocity e Pontuação
