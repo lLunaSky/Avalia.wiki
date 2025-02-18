@@ -103,7 +103,7 @@ end
 
 ---
 
-## 2.HomeController
+## 2. HomeController
 
 Responsável pelo fluxo de login, logout e redirecionamento para a página de links após a autenticação. Evita que usuários já logados acessem a página de login novamente.
 
@@ -214,7 +214,7 @@ end
 
 ---
 
-## 3.UsersController
+## 3. UsersController
 
 Gerencia o cadastro de novos usuários. Ao cadastrar com sucesso, redireciona para a página de login sem realizar o login automático.
 
@@ -286,7 +286,7 @@ end
 
 ---
 
-## 4.EditUsersController
+## 4. EditUsersController
 
 Responsável por gerenciar a edição, atualização e exclusão do perfil do usuário. Apenas o usuário proprietário pode editar ou excluir sua conta.
 
@@ -366,7 +366,7 @@ end
 
 ---
 
-## 5.PasswordResetsController
+## 5. PasswordResetsController
 
 Gerencia o processo de redefinição de senhas. Apenas administradores ou docentes podem acessar essa funcionalidade para redefinir a senha de um usuário.
 
@@ -449,7 +449,7 @@ end
 
 ---
 
-## 6.ApprovalsController
+## 6. ApprovalsController
 
 Gerencia a aprovação e rejeição de cadastros de usuários. Apenas administradores e docentes podem aprovar ou rejeitar usuários pendentes.
 
