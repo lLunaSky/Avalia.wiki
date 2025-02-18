@@ -64,8 +64,9 @@ Esta wiki documenta a estrutura e as funcionalidades do projeto Avalia, uma apli
 4. [EditUsersController](#edituserscontroller)
 5. [PasswordResetsController](#passwordresetscontroller)
 6. [ApprovalsController](#approvalscontroller)
-7. [Stimulus Setup](#stimulus-setup)
-8. [Gerando Documentação com RDoc](#gerando-documentação-com-rdoc)
+7. [AvaliacoesController](#avaliacoescontroller)
+8. [Stimulus Setup](#stimulus-setup)
+9. [Gerando Documentação com RDoc](#gerando-documentação-com-rdoc)
 
 ---
 
@@ -547,6 +548,100 @@ end
 
 ```
 
+---
+
+## 7. AvaliacoesController
+Gerencia visualização, criação e submissão de avaliações feitas pelos usuários. Ele carrega dados das disciplinas a partir de um JSON e permite que os usuários respondam às perguntas
+
+```ruby
+
+class AvaliacoesController < ApplicationController
+  # Lista todas as avaliações disponíveis no JSON
+  def index
+    # Lê o arquivo JSON que contém as disciplinas e avaliações
+    file = File.read(Rails.root.join('db', 'classes.json'))
+    # Converte o conteúdo JSON em um array de hashes e armazena em @avaliacoes
+    @avaliacoes = JSON.parse(file)
+  end
+
+  # Exibe uma avaliação específica e suas perguntas
+  def show
+    # Lê o JSON novamente para buscar os detalhes da avaliação
+    file = File.read(Rails.root.join('db', 'classes.json'))
+    avaliacoes = JSON.parse(file)
+
+    # Busca a avaliação pelo código fornecido na URL (params[:id])
+    @avaliacao = avaliacoes.find { |a| a["code"] == params[:id] }
+
+    # Define perguntas fixas para a avaliação
+    @perguntas = [
+      { id: 1, texto: "Como você avalia o professor?", tipo: "opcoes" },
+      { id: 2, texto: "O que poderia ser melhorado?", tipo: "texto" },
+      { id: 3, texto: "Como você avalia a estrutura da disciplina?", tipo: "opcoes" }
+    ]
+
+    # Caso a avaliação não seja encontrada, redireciona o usuário para a lista de avaliações
+    unless @avaliacao
+      flash[:alert] = "Avaliação não encontrada!"
+      redirect_to avaliacoes_path
+    end
+  end
+
+  # Processa as respostas enviadas pelo usuário
+  def submit
+    # Debug para verificar os parâmetros recebidos no console
+    puts "========== RECEBENDO PARÂMETROS =========="
+    puts params.inspect
+
+    # Busca a avaliação no banco de dados usando o código recebido na URL
+    @avaliacao = Avaliacao.find_by(codigo: params[:id])
+    puts "Avaliação encontrada? #{@avaliacao.inspect}"
+
+    # Se a avaliação não existir no banco de dados, redireciona o usuário
+    if @avaliacao.nil?
+      flash[:alert] = "Avaliação não encontrada."
+      redirect_to avaliacoes_path and return
+    end
+
+    # Mapeia as perguntas fixas para associar o ID ao texto correspondente
+    perguntas_fixas = {
+      "1" => "Como você avalia o professor?",
+      "2" => "O que poderia ser melhorado?",
+      "3" => "Como você avalia a estrutura da disciplina?"
+    }
+
+    # Itera sobre as respostas recebidas no formulário
+    params[:respostas].each do |pergunta_id, resposta|
+      # Obtém o texto correto da pergunta baseado no ID
+      pergunta_texto = perguntas_fixas[pergunta_id]
+
+      # Debug para verificar se os dados estão sendo salvos corretamente
+      puts "Salvando resposta: #{pergunta_texto} - #{resposta}"
+
+      # Cria um novo registro na tabela respostas associando à avaliação
+      resposta_obj = Resposta.create(
+        avaliacao: @avaliacao,
+        pergunta: pergunta_texto,
+        resposta: resposta,
+        usuario: "Usuário Teste" # Aqui pode ser substituído pelo usuário autenticado
+      )
+
+      # Verifica se a resposta foi salva com sucesso
+      if resposta_obj.persisted?
+        puts "Resposta salva com sucesso: #{resposta_obj.inspect}"
+      else
+        puts "Erro ao salvar resposta: #{resposta_obj.errors.full_messages}"
+      end
+    end
+
+    # Exibe uma mensagem de sucesso e redireciona para a página de avaliações
+    flash[:notice] = "Avaliação enviada com sucesso!"
+    redirect_to avaliacoes_path
+  end
+end
+
+
+```
 ---
 
 ## Resumo Geral
