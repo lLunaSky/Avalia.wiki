@@ -675,6 +675,7 @@ Por algum motivo essa parte aparecendo flog e não foi possível descobrir o mot
 Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsController#approve_user que tinha por volta de 30.
 
 9.5: ApprovalsController#authorized_to_approve?          app/controllers/approvals_controller.rb:56-58
+
 9.0: ApprovalsController#approve_user                    app/controllers/approvals_controller.rb:18-24
 8.1: EditUsersController#set_error_flash                 app/controllers/edit_users_controller.rb:36-39
 7.9: PasswordResetsController#search_user                app/controllers/password_resets_controller.rb:24-26
