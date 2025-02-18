@@ -650,7 +650,7 @@ end
 
 Não foi possível usar o saikuro devido a versão da nossa aplicação e então optamos pelo flog que também avalia a complexidade ciclomática: aqui temos a complexidade da maioria dos nossos métodos.
  
-Por algum motivo User#none aparecendo flog e não foi possível descobrir o motivo.
+User#none aparecendo flog e não foi possível descobrir o motivo.
 
 Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsController#approve_user que tinha por volta de 30.
 
