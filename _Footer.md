@@ -74,6 +74,7 @@ Esta wiki documenta a estrutura e as funcionalidades do projeto Avalia, uma apli
 O `ApplicationController` é a classe base para todos os controladores do projeto. Ele garante que as ações protegidas exijam autenticação e fornece o método `current_user` para acesso ao usuário autenticado.
 
 ```ruby
+
 # Controlador base da aplicação. Garante que o usuário esteja autenticado antes de acessar qualquer ação.
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
@@ -97,11 +98,17 @@ class ApplicationController < ActionController::Base
     @current_user ||= User.find_by(email: session[:user_email])
   end
 end
+
 ```
+
 ---
+
 ## 2.HomeController
+
 Responsável pelo fluxo de login, logout e redirecionamento para a página de links após a autenticação. Evita que usuários já logados acessem a página de login novamente.
+
 ```ruby
+
 # Controlador responsável pela página inicial, login, logout e redirecionamento de usuários.
 class HomeController < ApplicationController
   skip_before_action :authenticate_user!, only: [:index, :create_login]
@@ -202,12 +209,17 @@ class HomeController < ApplicationController
     end
   end
 end
+
 ```
+
 ---
 
-##3.UsersController
+## 3.UsersController
+
 Gerencia o cadastro de novos usuários. Ao cadastrar com sucesso, redireciona para a página de login sem realizar o login automático.
+
 ```ruby
+
 # Controlador responsável pela criação de novos usuários.
 class UsersController < ApplicationController
   skip_before_action :authenticate_user!, only: [:new, :create]
@@ -269,11 +281,17 @@ class UsersController < ApplicationController
     )
   end
 end
+
 ```
+
 ---
-##4.EditUsersController
+
+## 4.EditUsersController
+
 Responsável por gerenciar a edição, atualização e exclusão do perfil do usuário. Apenas o usuário proprietário pode editar ou excluir sua conta.
+
 ```ruby
+
 # Controlador responsável pela edição, atualização e exclusão de usuários.
 # Apenas o usuário autenticado pode editar ou excluir sua própria conta.
 class EditUsersController < ApplicationController
@@ -343,14 +361,17 @@ class EditUsersController < ApplicationController
     params.require(:user).permit(:usuario, :password, :password_confirmation)
   end
 end
+
 ```
+
 ---
 
-##5.PasswordResetsController
+## 5.PasswordResetsController
 
 Gerencia o processo de redefinição de senhas. Apenas administradores ou docentes podem acessar essa funcionalidade para redefinir a senha de um usuário.
 
 ```ruby
+
 # Controlador para redefinir senhas de usuários.
 class PasswordResetsController < ApplicationController
   before_action :authenticate_user!
@@ -423,12 +444,17 @@ class PasswordResetsController < ApplicationController
     redirect_to root_path, alert: "Acesso negado."
   end
 end
+
 ```
+
 ---
 
-##6. ApprovalsController
+## 6.ApprovalsController
+
 Gerencia a aprovação e rejeição de cadastros de usuários. Apenas administradores e docentes podem aprovar ou rejeitar usuários pendentes.
+
 ```ruby
+
 # Controlador para aprovação ou rejeição de cadastros de usuários.
 class ApprovalsController < ApplicationController
   before_action :authenticate_user!
@@ -518,10 +544,12 @@ class ApprovalsController < ApplicationController
     end
   end
 end
+
 ```
+
 ---
 
-##Resumo Geral
+## Resumo Geral
 
 ApplicationController: Garante que o usuário esteja autenticado e fornece o método current_user.
 HomeController: Gerencia o fluxo de login, logout e redirecionamento para a página de links.
@@ -530,4 +558,4 @@ EditUsersController: Permite que o usuário autenticado edite ou exclua sua cont
 PasswordResetsController: Permite que administradores e docentes resetem a senha dos usuários, com funcionalidade de busca e geração de nova senha.
 ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
 Stimulus Setup: Configura o StimulusJS para carregar automaticamente todos os controllers.
-Documentação com RDoc: Utilize RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais, e gere a documentação com o comando bundle exec rdoc ..
+Documentação com RDoc: Utilize RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais, e gere a documentação com o comando bundle exec rdoc.
