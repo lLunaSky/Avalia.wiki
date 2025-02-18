@@ -95,3 +95,409 @@ class ApplicationController < ActionController::Base
   end
 end
 
+# Controlador responsável pela página inicial, login, logout e redirecionamento de usuários.
+class HomeController < ApplicationController
+  skip_before_action :authenticate_user!, only: [:index, :create_login]
+  before_action :redirect_if_logged_in, only: [:index]
+
+  # Exibe a página de login.
+  def index
+  end
+
+  # Realiza o processo de login. Busca o usuário pelo email ou matrícula e autentica a senha.
+  # Se o usuário estiver pendente (role nil), renderiza a página de login com alerta.
+  # Caso contrário, armazena o e-mail na sessão e redireciona para a página de links.
+  #
+  # @return [void]
+  def create_login
+    user = find_user_by_login_param(login_param)
+    
+    if authenticated_user?(user)
+      handle_authentication_result(user)
+    else
+      handle_failed_authentication
+    end
+  end
+
+  # Realiza o logout, limpando a sessão e redirecionando para a página inicial.
+  def logout
+    session[:user_email] = nil
+    redirect_to root_path, notice: "Logout realizado com sucesso!"
+  end
+
+  # Exibe a página de links para usuários autenticados.
+  def links
+  end
+
+  private
+
+  # Retorna o parâmetro de login (email) enviado pelo formulário.
+  def login_param
+    params[:email]
+  end
+
+  # Retorna o parâmetro de senha enviado pelo formulário.
+  def password_param
+    params[:password]
+  end
+
+  # Procura o usuário usando email ou matrícula.
+  #
+  # @param login [String] O valor do login.
+  # @return [User, nil]
+  def find_user_by_login_param(login)
+    User.find_by(email: login) || User.find_by(matricula: login)
+  end
+
+  # Verifica se o usuário foi autenticado usando o password.
+  #
+  # @param user [User] O usuário encontrado.
+  # @return [Boolean]
+  def authenticated_user?(user)
+    user&.authenticate(password_param)
+  end
+
+  # Trata o resultado da autenticação: se o cadastro está pendente ou se o login foi bem-sucedido.
+  #
+  # @param user [User]
+  def handle_authentication_result(user)
+    if user.role.nil?
+      handle_pending_approval
+    else
+      handle_successful_login(user)
+    end
+  end
+
+  # Em caso de login bem-sucedido, salva o e-mail do usuário na sessão e redireciona para a página de links.
+  #
+  # @param user [User]
+  def handle_successful_login(user)
+    session[:user_email] = user.email
+    redirect_to links_path, notice: "Login realizado com sucesso!"
+  end
+
+  # Se o cadastro do usuário estiver pendente, exibe alerta e renderiza a página de login.
+  def handle_pending_approval
+    flash.now[:alert] = "O seu cadastro ainda não foi avaliado!"
+    render :index
+  end
+
+  # Em caso de falha na autenticação, redireciona para a página de login com alerta.
+  def handle_failed_authentication
+    flash[:alert] = "Login ou senha inválidos."
+    redirect_to login_path
+  end
+
+  # Se o usuário já estiver logado, redireciona-o para a página de links.
+  def redirect_if_logged_in
+    if current_user.present?
+      redirect_to links_path, notice: "Você já está logado!"
+    end
+  end
+end
+
+# Controlador responsável pela criação de novos usuários.
+class UsersController < ApplicationController
+  skip_before_action :authenticate_user!, only: [:new, :create]
+
+  # Exibe o formulário para um novo usuário.
+  def new
+    @user = User.new
+  end
+
+  # Cria um novo usuário com os parâmetros permitidos.
+  # Se o cadastro for bem-sucedido, limpa qualquer dado de sessão e redireciona para a página de login.
+  # Se falhar, exibe os erros e renderiza novamente o formulário.
+  def create
+    @user = User.new(user_params)
+    
+    if @user.save
+      handle_successful_signup
+    else
+      handle_failed_signup
+    end
+  end
+
+  private
+
+  # Trata o caso de cadastro bem-sucedido.
+  def handle_successful_signup
+    clear_session_email
+    redirect_to login_path, notice: "Cadastro realizado com sucesso! Faça login."
+  end
+
+  # Trata o caso de falha no cadastro.
+  def handle_failed_signup
+    set_flash_errors
+    render :new
+  end
+
+  # Limpa o email da sessão (garante que o login não ocorra automaticamente).
+  def clear_session_email
+    session[:user_email] = nil
+  end
+
+  # Define as mensagens de erro baseadas nos erros do modelo.
+  def set_flash_errors
+    flash.now[:alert] = @user.errors.full_messages.join(", ")
+  end
+
+  # Permite apenas os parâmetros necessários para a criação de um usuário.
+  def user_params
+    params.require(:user).permit(
+      :name,
+      :email,
+      :password,
+      :password_confirmation,
+      :role,
+      :course,
+      :matricula,
+      :usuario,
+      :formacao
+    )
+  end
+end
+
+# Controlador responsável pela edição, atualização e exclusão de usuários.
+# Apenas o usuário autenticado pode editar ou excluir sua própria conta.
+class EditUsersController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_user, only: [:edit, :update, :destroy]
+  before_action :authorize_user!, only: [:edit, :update, :destroy]
+  
+  # Exibe o formulário de edição do usuário.
+  def edit
+  end
+  
+  # Exclui a conta do usuário.
+  # Redireciona para a página inicial com uma mensagem de sucesso ou retorna para o formulário com erro.
+  def destroy
+    if @user.destroy
+      redirect_to root_path, notice: 'Conta excluída com sucesso.'
+    else
+      redirect_to edit_user_path(current_user), alert: 'Erro ao excluir a conta. Tente novamente.'
+    end
+  end
+  
+  # Atualiza os dados do usuário.
+  # Se a atualização for bem-sucedida, redireciona para a página de links.
+  # Caso contrário, exibe os erros e redireciona para a página de edição.
+  def update
+    if @user.update(user_params)
+      handle_successful_update
+    else
+      handle_failed_update
+    end
+  end
+      
+  private
+  
+  # Redireciona para a página de links com uma mensagem de sucesso.
+  def handle_successful_update
+    redirect_to links_path, notice: 'Usuário atualizado com sucesso.'
+  end
+  
+  # Lida com a falha na atualização, definindo os erros no flash e redirecionando para o formulário de edição.
+  def handle_failed_update
+    set_error_flash
+    redirect_to edit_user_path(@user), alert: flash[:alert]
+  end
+  
+  # Define os erros do modelo no flash para exibição na view.
+  def set_error_flash
+    flash[:alert] = @user.errors.full_messages.join(", ")
+    flash[:form_params] = user_params.to_h
+  end
+  
+  # Busca o usuário com base no ID dos parâmetros.
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  # Verifica se o usuário atual é o mesmo que o usuário que está sendo editado.
+  # Se não for, redireciona para a página de links com uma mensagem de alerta.
+  def authorize_user!
+    unless current_user == @user
+      redirect_to links_path, alert: 'Você não tem permissão para editar este perfil.'
+    end
+  end
+
+  # Permite apenas os parâmetros necessários para atualizar o usuário.
+  def user_params
+    params.require(:user).permit(:usuario, :password, :password_confirmation)
+  end
+end
+
+# Controlador para redefinir senhas de usuários.
+class PasswordResetsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :authorize_admin_or_docente, only: [:index, :reset_password]
+  before_action :find_user, only: [:reset_password]
+  before_action :validate_user_presence, only: [:reset_password]
+  
+  # Exibe a página de pesquisa para encontrar um usuário pelo email ou matrícula.
+  # Se o parâmetro :email for fornecido, realiza a busca e renderiza a view 'pesquisa'.
+  def index
+    search_user if params[:email].present?
+    render 'pesquisa'
+  end
+  
+  # Redefine a senha do usuário.
+  # Gera uma nova senha aleatória de 6 dígitos e atualiza o usuário.
+  # Redireciona com uma mensagem de sucesso ou de erro, conforme o resultado.
+  def reset_password
+    new_password = generate_random_password
+    
+    if @user.update(password: new_password, password_confirmation: new_password)
+      redirect_with_password(new_password)
+    else
+      redirect_with_errors
+    end
+  end
+  
+  private
+  
+  # Busca o usuário com base no email ou matrícula.
+  def search_user
+    @user = User.find_by(email: params[:email]) || User.find_by(matricula: params[:email])
+  end
+  
+  # Encontra o usuário pelo ID passado nos parâmetros.
+  def find_user
+    @user = User.find_by(id: params[:id])
+  end
+  
+  # Verifica se o usuário foi encontrado; caso contrário, redireciona com alerta.
+  def validate_user_presence
+    return if @user.present?
+    redirect_to password_resets_path, alert: "Usuário não encontrado."
+  end
+  
+  # Gera uma senha aleatória de 6 dígitos.
+  #
+  # @return [String] A nova senha gerada.
+  def generate_random_password
+    rand(100_000..999_999).to_s
+  end
+  
+  # Redireciona para a página de pesquisa com uma mensagem de sucesso contendo a nova senha.
+  #
+  # @param password [String] A nova senha gerada.
+  def redirect_with_password(password)
+    redirect_to password_resets_path(email: @user.email),
+                notice: "Senha resetada com sucesso! Nova senha: #{password}"
+  end
+  
+  # Redireciona para a página de pesquisa com uma mensagem de erro se a redefinição falhar.
+  def redirect_with_errors
+    redirect_to password_resets_path(email: @user.email),
+                alert: "Erro ao resetar senha: #{@user.errors.full_messages.join(', ')}"
+  end
+  
+  # Permite o acesso às ações deste controlador apenas a administradores e docentes.
+  def authorize_admin_or_docente
+    return if current_user.role.in?(%w[administrador docente])
+    redirect_to root_path, alert: "Acesso negado."
+  end
+end
+
+# Controlador para aprovação ou rejeição de cadastros de usuários.
+class ApprovalsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :authorize_admin_or_docente, only: [:index, :approve_user, :reject_user]
+  before_action :set_user, only: [:approve_user, :reject_user]
+  
+  # Exibe os usuários pendentes de aprovação (aqueles com `role` nulo).
+  def index
+    @pending_users = User.where(role: nil)
+    render 'pending_approvals'
+  end
+  
+  # Rejeita o cadastro do usuário, excluindo seu registro.
+  #
+  # @return [void] Redireciona para a página de aprovações com uma mensagem de sucesso ou erro.
+  def reject_user
+    @user.destroy!
+    redirect_to pending_approvals_path, notice: "Cadastro recusado com sucesso!"
+  rescue ActiveRecord::RecordNotDestroyed => e
+    redirect_to pending_approvals_path, alert: "Erro ao recusar cadastro: #{e.message}"
+  end
+
+  # Aprova o cadastro do usuário, atualizando o cargo (role) do usuário.
+  #
+  # @return [void] Redireciona para a página de aprovações com uma mensagem de sucesso ou erro.
+  def approve_user
+    if @user.update(user_params)
+      redirect_pending_approvals(notice: "Cadastro aprovado com sucesso!")
+    else
+      redirect_pending_approvals(alert: "Erro ao aprovar cadastro: #{@user.errors.full_messages.join(', ')}")
+    end
+  end
+  
+  private
+  
+  # Busca o usuário pelo ID nos parâmetros.
+  def set_user
+    @user = User.find(params[:id])
+  end
+  
+  # Valida o cargo enviado; se inválido, redireciona com alerta.
+  def validate_role
+    return if valid_role?(user_params[:role])
+  
+    redirect_pending_approvals(alert: "Cargo inválido.")
+  end
+  
+  # Verifica se o usuário autenticado tem permissão para aprovar o cadastro.
+  def authorize_approval
+    return if authorized_to_approve?(user_params[:role])
+  
+    redirect_pending_approvals(alert: "Você não tem permissão para realizar esta ação.")
+  end
+  
+  # Redireciona para a página de aprovações com uma mensagem flash.
+  #
+  # @param flash_options [Hash] Opções com :notice ou :alert.
+  def redirect_pending_approvals(flash_options)
+    redirect_to pending_approvals_path, flash_options
+  end
+  
+  # Permite apenas o parâmetro :role para atualização.
+  def user_params
+    params.permit(:role)
+  end
+
+  # Verifica se o cargo fornecido é válido.
+  #
+  # @param role [String] O cargo a ser verificado.
+  # @return [Boolean] Retorna true se o cargo for válido, false caso contrário.
+  def valid_role?(role)
+    ["discente", "docente", "administrador"].include?(role)
+  end
+
+  # Verifica se o usuário autenticado tem permissão para aprovar o cadastro.
+  #
+  # @param new_role [String] O novo cargo para o usuário.
+  # @return [Boolean] Retorna true se autorizado, false caso contrário.
+  def authorized_to_approve?(new_role)
+    current_user.role == "administrador" || (current_user.role == "docente" && new_role != "administrador")
+  end
+
+  # Restringe o acesso às ações deste controlador apenas para administradores e docentes.
+  def authorize_admin_or_docente
+    unless current_user && current_user.role.in?(["administrador", "docente"])
+      redirect_to root_path, alert: "Acesso negado."
+    end
+  end
+end
+
+##Resumo Geral
+ApplicationController: Garante que o usuário esteja autenticado e fornece o método current_user.
+HomeController: Gerencia o fluxo de login, logout e redirecionamento para a página de links.
+UsersController: Gerencia o cadastro de novos usuários, sem login automático.
+EditUsersController: Permite que o usuário autenticado edite ou exclua sua conta.
+PasswordResetsController: Permite que administradores e docentes resetem a senha dos usuários, com funcionalidade de busca e geração de nova senha.
+ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
+Stimulus Setup: Configura o StimulusJS para carregar automaticamente todos os controllers.
+Documentação com RDoc: Utilize RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais, e gere a documentação com o comando bundle exec rdoc ..
+Este arquivo serve como um guia geral para entender a estrutura e o funcionamento do código!
