@@ -661,3 +661,38 @@ ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuár
 AvaliacoesController: Gerencia o fluxo de avaliações, permitindo que usuários respondam a questionários.
 
 Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais.
+
+
+Não foi possível usar o saikuro devido a versão da nossa aplicação e então optamos pelo flog que também avalia a complexidade ciclomática: aqui temos a complexidade da maioria dos nossos métodos.
+  
+281.1: flog total
+4.5: flog/method average
+
+Por algum motivo essa parte aparecendo flog e não foi possível descobrir o motivo.
+
+14.2: User#none 
+
+Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsController#approve_user que tinha por volta de 30.
+
+9.5: ApprovalsController#authorized_to_approve?          app/controllers/approvals_controller.rb:56-58
+9.0: ApprovalsController#approve_user                    app/controllers/approvals_controller.rb:18-24
+8.1: EditUsersController#set_error_flash                 app/controllers/edit_users_controller.rb:36-39
+7.9: PasswordResetsController#search_user                app/controllers/password_resets_controller.rb:24-26
+7.8: PasswordResetsController#redirect_with_errors       app/controllers/password_resets_controller.rb:46-49
+7.7: ApprovalsController#authorize_admin_or_docente      app/controllers/approvals_controller.rb:60-64
+7.6: ApprovalsController#reject_user                     app/controllers/approvals_controller.rb:11-16
+7.6: HomeController#current_user                         app/controllers/home_controller.rb:67-69
+7.4: EditUsersController#destroy                         app/controllers/edit_users_controller.rb:9-15
+5.9: UsersController#set_flash_errors                    app/controllers/users_controller.rb:34-36
+5.9: PasswordResetsController#authorize_admin_or_docente app/controllers/password_resets_controller.rb:51-54
+5.8: EditUsersController#handle_failed_update            app/controllers/edit_users_controller.rb:31-34
+5.8: PasswordResetsController#index                      app/controllers/password_resets_controller.rb:7-10
+5.6: HomeController#create_login                         app/controllers/home_controller.rb:8-16
+5.6: UsersController#create                              app/controllers/users_controller.rb:8-16
+5.5: AvaliacoesController#index                          app/controllers/avaliacoes_controller.rb:4-7
+5.0: PasswordResetsController#none
+4.7: ApprovalsController#validate_role                   app/controllers/approvals_controller.rb:32-36
+4.7: ApprovalsController#authorize_approval              app/controllers/approvals_controller.rb:38-42
+4.7: HomeController#redirect_if_logged_in                app/controllers/home_controller.rb:71-75
+4.7: EditUsersController#authorize_user!                 app/controllers/edit_users_controller.rb:45-49
+4.5: EditUsersController#update                          app/controllers/edit_users_controller.rb:17-23
