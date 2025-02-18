@@ -563,4 +563,6 @@ PasswordResetsController: Permite que administradores e docentes resetem a senha
 
 ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
 
+AvaliacoesController: Gerencia o fluxo de avaliações, permitindo que usuários respondam a questionários.
+
 Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais.
