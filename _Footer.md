@@ -551,6 +551,7 @@ end
 ---
 
 ## 7. AvaliacoesController
+
 Gerencia visualização, criação e submissão de avaliações feitas pelos usuários. Ele carrega dados das disciplinas a partir de um JSON e permite que os usuários respondam às perguntas
 
 ```ruby
@@ -642,26 +643,10 @@ end
 
 
 ```
+
 ---
 
-## Resumo Geral
-
-ApplicationController: Garante que o usuário esteja autenticado e fornece o método current_user.
-
-HomeController: Gerencia o fluxo de login, logout e redirecionamento para a página de links.
-
-UsersController: Gerencia o cadastro de novos usuários, sem login automático.
-
-EditUsersController: Permite que o usuário autenticado edite ou exclua sua conta.
-
-PasswordResetsController: Permite que administradores e docentes resetem a senha dos usuários, com funcionalidade de busca e geração de nova senha.
-
-ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
-
-AvaliacoesController: Gerencia o fluxo de avaliações, permitindo que usuários respondam a questionários.
-
-Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais.
-
+## 7. Complexidade ciclomática
 
 Não foi possível usar o saikuro devido a versão da nossa aplicação e então optamos pelo flog que também avalia a complexidade ciclomática: aqui temos a complexidade da maioria dos nossos métodos.
  
@@ -670,6 +655,7 @@ Por algum motivo User#none aparecendo flog e não foi possível descobrir o moti
 Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsController#approve_user que tinha por volta de 30.
 
 ```ruby
+
 281.1: flog total
 4.5: flog/method average
 
@@ -697,4 +683,25 @@ Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsControlle
 4.7: HomeController#redirect_if_logged_in                app/controllers/home_controller.rb:71-75
 4.7: EditUsersController#authorize_user!                 app/controllers/edit_users_controller.rb:45-49
 4.5: EditUsersController#update                          app/controllers/edit_users_controller.rb:17-23
+
 ```
+
+---
+
+## Resumo Geral
+
+ApplicationController: Garante que o usuário esteja autenticado e fornece o método current_user.
+
+HomeController: Gerencia o fluxo de login, logout e redirecionamento para a página de links.
+
+UsersController: Gerencia o cadastro de novos usuários, sem login automático.
+
+EditUsersController: Permite que o usuário autenticado edite ou exclua sua conta.
+
+PasswordResetsController: Permite que administradores e docentes resetem a senha dos usuários, com funcionalidade de busca e geração de nova senha.
+
+ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
+
+AvaliacoesController: Gerencia o fluxo de avaliações, permitindo que usuários respondam a questionários.
+
+Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais.
