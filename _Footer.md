@@ -97,4 +97,4 @@ class ApplicationController < ActionController::Base
     @current_user ||= User.find_by(email: session[:user_email])
   end
 end
----
+```
