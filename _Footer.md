@@ -552,10 +552,17 @@ end
 ## Resumo Geral
 
 ApplicationController: Garante que o usuário esteja autenticado e fornece o método current_user.
+
 HomeController: Gerencia o fluxo de login, logout e redirecionamento para a página de links.
+
 UsersController: Gerencia o cadastro de novos usuários, sem login automático.
+
 EditUsersController: Permite que o usuário autenticado edite ou exclua sua conta.
+
 PasswordResetsController: Permite que administradores e docentes resetem a senha dos usuários, com funcionalidade de busca e geração de nova senha.
+
 ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
+
 Stimulus Setup: Configura o StimulusJS para carregar automaticamente todos os controllers.
+
 Documentação com RDoc: Utilize RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais, e gere a documentação com o comando bundle exec rdoc.
