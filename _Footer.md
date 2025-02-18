@@ -664,18 +664,18 @@ Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma bre
 
 
 Não foi possível usar o saikuro devido a versão da nossa aplicação e então optamos pelo flog que também avalia a complexidade ciclomática: aqui temos a complexidade da maioria dos nossos métodos.
-  
-281.1: flog total
-4.5: flog/method average
-
-Por algum motivo essa parte aparecendo flog e não foi possível descobrir o motivo.
-
-14.2: User#none 
+ 
+Por algum motivo User#none aparecendo flog e não foi possível descobrir o motivo.
 
 Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsController#approve_user que tinha por volta de 30.
 
-9.5: ApprovalsController#authorized_to_approve?          app/controllers/approvals_controller.rb:56-58
+```ruby
+281.1: flog total
+4.5: flog/method average
 
+14.2: User#none 
+
+9.5: ApprovalsController#authorized_to_approve?          app/controllers/approvals_controller.rb:56-58
 9.0: ApprovalsController#approve_user                    app/controllers/approvals_controller.rb:18-24
 8.1: EditUsersController#set_error_flash                 app/controllers/edit_users_controller.rb:36-39
 7.9: PasswordResetsController#search_user                app/controllers/password_resets_controller.rb:24-26
@@ -697,3 +697,4 @@ Após o refatoramento foi possível deixar todos abaixo de 10 ApprovalsControlle
 4.7: HomeController#redirect_if_logged_in                app/controllers/home_controller.rb:71-75
 4.7: EditUsersController#authorize_user!                 app/controllers/edit_users_controller.rb:45-49
 4.5: EditUsersController#update                          app/controllers/edit_users_controller.rb:17-23
+```
