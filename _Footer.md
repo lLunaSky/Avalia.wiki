@@ -563,6 +563,4 @@ PasswordResetsController: Permite que administradores e docentes resetem a senha
 
 ApprovalsController: Gerencia a aprovação ou rejeição de cadastros de usuários, com verificação de permissões e validação do cargo.
 
-Stimulus Setup: Configura o StimulusJS para carregar automaticamente todos os controllers.
-
-Documentação com RDoc: Utilize RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais, e gere a documentação com o comando bundle exec rdoc.
+Documentação com RDoc: Utilizamos RDoc para documentar os métodos com uma breve descrição, parâmetros, retornos e efeitos colaterais.
